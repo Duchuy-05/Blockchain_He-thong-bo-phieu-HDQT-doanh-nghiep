@@ -23,10 +23,6 @@ export default function AppLayout() {
           <NavLink to="/proposals/create">Tạo biểu quyết</NavLink>
         </nav>
         <div className="wallet">
-          <span className="network">
-            <i />
-            {config.chainId === 31337 ? "Hardhat Local" : "Sepolia"}
-          </span>
           {wallet.account ? (
             <>
               <button
@@ -43,7 +39,7 @@ export default function AppLayout() {
               disabled={busy}
               onClick={() => wallet.connect().catch((e) => setError(e.message))}
             >
-              Kết nối Rabby ↗
+              Kết nối ví
             </button>
           )}
         </div>
@@ -104,10 +100,6 @@ export default function AppLayout() {
         )}
         <Outlet />
       </main>
-      <footer>
-        <span>Board Voting / Company Share</span>
-        <span>Dữ liệu trực tiếp từ blockchain · chain {config.chainId}</span>
-      </footer>
     </>
   );
 }

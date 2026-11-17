@@ -79,14 +79,17 @@ export default function Dashboard() {
           )}
         </div>
         <div>
-          <span className="eyebrow">ĐANG DIỄN RA</span>
+          <span className="eyebrow">TỔNG CUỘC BIỂU QUYẾT</span>
           <strong>
-            {data.items
-              .filter((i) => i.state === 1)
-              .length.toString()
-              .padStart(2, "0")}{" "}
+            {loading ? "—" : data.items.length.toString().padStart(2, "0")}{" "}
             <small>cuộc</small>
           </strong>
+          {!loading && (
+            <p className="hint" style={{ marginTop: 12 }}>
+              {data.items.filter((i) => i.state === 1).length} đang diễn ra ·{" "}
+              {data.items.filter((i) => i.state === 0).length} sắp diễn ra
+            </p>
+          )}
         </div>
       </section>
       <section id="ballots" className="ballots">

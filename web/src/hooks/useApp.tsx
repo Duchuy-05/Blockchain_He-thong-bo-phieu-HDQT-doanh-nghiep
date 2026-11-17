@@ -6,7 +6,8 @@ import {
   type ReactNode,
 } from "react";
 import type { ContractTransactionResponse } from "ethers";
-import { contracts, config } from "../lib/contracts";
+import { contracts, config, rpc } from "../lib/contracts";
+import { watchChainUpdates } from "../services/chainUpdates";
 import { wrapWallet } from "../services/wallet";
 import { useWallet } from "./useWallet";
 import { useWalletStore } from "../store/walletStore";
@@ -43,7 +44,15 @@ function useAppValue() {
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let live = true;
+    let fetching = false;
+    let queued = false;
     const refresh = async () => {
+      if (!live) return;
+      if (fetching) {
+        queued = true;
+        return;
+      }
+      fetching = true;
       try {
         const [items, stats] = await Promise.all([listItems(), publicStats()]);
         let personal = {
@@ -78,12 +87,21 @@ function useAppValue() {
         if (live) setError(e.shortMessage || e.message);
       } finally {
         if (live) setLoading(false);
+        fetching = false;
+        if (queued && live) {
+          queued = false;
+          void refresh();
+        }
       }
     };
     refresh();
+    const stopWatching = watchChainUpdates(rpc, () => {
+      void refresh();
+    });
     const timer = setInterval(refresh, 8000);
     return () => {
       live = false;
+      stopWatching();
       clearInterval(timer);
     };
   }, [wallet.account, wallet.revision, version]);

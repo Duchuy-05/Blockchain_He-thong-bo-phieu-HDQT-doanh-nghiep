@@ -1,3 +1,4 @@
+import { switchWalletNetwork } from "../services/network";
 import { useEffect } from "react";
 import { discoverRabby } from "../services/wallet";
 import { useWalletStore } from "../store/walletStore";
@@ -39,27 +40,10 @@ export function useWallet() {
   const switchNetwork = async () => {
     const p = store.provider;
     if (!p) return;
-    const chainId = "0x" + config.chainId.toString(16);
-    try {
-      await p.request({
-        method: "wallet_switchEthereumChain",
-        params: [{ chainId }],
-      });
-    } catch (e: any) {
-      if ((e.code ?? e.data?.originalError?.code) !== 4902) throw e;
-      await p.request({
-        method: "wallet_addEthereumChain",
-        params: [
-          {
-            chainId,
-            chainName:
-              config.chainId === 31337 ? "Board Voting Local" : "Sepolia",
-            rpcUrls: [config.rpc],
-            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-          },
-        ],
-      });
-    }
+    await switchWalletNetwork(p, config);
+    const accounts = await p.request({ method: "eth_accounts" });
+    const chain = await p.request({ method: "eth_chainId" });
+    store.setSession(accounts[0] || "", Number(chain), p);
   };
   return {
     ...store,
