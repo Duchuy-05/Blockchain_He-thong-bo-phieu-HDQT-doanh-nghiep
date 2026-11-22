@@ -103,10 +103,6 @@ export default function CreateProposal() {
       <h1 className="page-title">
         Một quyết định <em>mới.</em>
       </h1>
-      <p className="intro">
-        Thông tin được lưu trực tiếp trên blockchain. Kiểm tra nội dung và thời
-        gian trước khi ký trong Rabby.
-      </p>
       <form onSubmit={submit} className="form panel">
         <label>
           Loại biểu quyết

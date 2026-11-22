@@ -2,7 +2,7 @@ import { readEvents } from "../../services/events";
 import { useEffect, useState, type FormEvent } from "react";
 import { isAddress } from "ethers";
 import { useApp } from "../../hooks/useApp";
-import { contracts, config } from "../../lib/contracts";
+import { contracts } from "../../lib/contracts";
 import { shares } from "../../lib/format";
 export default function Shareholders() {
   const { wallet, data, busy, transact, setError, tx } = useApp();
@@ -209,21 +209,6 @@ export default function Shareholders() {
             </button>
           </div>
         </>
-      )}
-      {config.chainId === 31337 && (
-        <details className="panel">
-          <summary>Thông tin mạng demo & chuẩn bị ví</summary>
-          <p>
-            RPC: <code>{config.rpc}</code> · Chain ID: 31337 · ETH
-          </p>
-          <p>
-            Ví mới chưa tự có ETH, cổ phần hoặc quyền quản trị. Chạy lệnh chuẩn
-            bị ví demo trong README với địa chỉ công khai của bạn.
-          </p>
-          <p>
-            Ví đang kết nối: <code>{wallet.account || "Chưa kết nối"}</code>
-          </p>
-        </details>
       )}
     </section>
   );
