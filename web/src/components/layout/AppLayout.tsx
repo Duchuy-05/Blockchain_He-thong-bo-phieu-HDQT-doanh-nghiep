@@ -1,9 +1,19 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useApp } from "../../hooks/useApp";
 import { config } from "../../lib/contracts";
 import { short } from "../../lib/format";
+const CONFIRMED_NOTICE_MS = 5000;
 export default function AppLayout() {
   const { wallet, data, error, setError, tx, busy } = useApp();
+  // Only hide the notice: pages reload their data whenever tx.state changes.
+  const [hiddenTx, setHiddenTx] = useState("");
+  const confirmed = tx.block > 0;
+  useEffect(() => {
+    if (!confirmed) return;
+    const timer = setTimeout(() => setHiddenTx(tx.hash), CONFIRMED_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [confirmed, tx.hash]);
   return (
     <>
       <header className="header">
@@ -76,9 +86,17 @@ export default function AppLayout() {
             </button>
           </div>
         )}
-        {tx.state && (
+        {tx.state && !(confirmed && hiddenTx === tx.hash) && (
           <div className="notice" role="status">
             {tx.state}
+            {confirmed && (
+              <button
+                aria-label="Đóng thông báo"
+                onClick={() => setHiddenTx(tx.hash)}
+              >
+                ×
+              </button>
+            )}
             {tx.hash && (
               <>
                 <br />
